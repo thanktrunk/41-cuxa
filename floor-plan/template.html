@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mặt bằng nhà phố 3,5 × 28,5 m</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/250px minmax(0,1fr);font:15px/1.45 "Helvetica Neue",Arial,sans-serif;color:#22303a;background:#fff}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px 18px;border-bottom:1px solid #d5dbdd}
+h1{font-size:18px;margin:0 auto 0 0}
+label{white-space:nowrap;cursor:pointer}input{accent-color:#c4532d}
+button{font:inherit;color:inherit;background:#fff;border:1px solid #b9c2c5;border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{background:#f2f4f4}:focus-visible{outline:3px solid #4a93ab;outline-offset:1px}
+nav{overflow:auto;padding:6px 14px 20px;border-right:1px solid #d5dbdd}
+h2{font-size:15px;margin:14px 0 4px}ul{list-style:none;margin:0;padding:0}
+nav button{width:100%;display:flex;justify-content:space-between;gap:8px;border:0;text-align:left;padding:6px 8px}
+nav button[aria-current=true]{background:#f7e6df}
+nav button span:last-child{color:#56646b;font-variant-numeric:tabular-nums;white-space:nowrap}
+nav p,nav ol{font-size:13px;color:#44525a}nav ol{padding-left:0;list-style:none}nav b{color:#b0441f}
+#view{overflow:auto;cursor:grab;background:#fff}#view.drag{cursor:grabbing;user-select:none}
+#paper{width:calc(var(--z,1)*100%);min-width:1000px;padding:10px}
+#paper svg{display:block;width:100%;height:auto}section+section{margin-top:6px}
+.no-name .l-name,.no-furn .l-furn,.no-dim .l-dim,.no-axis .l-axis,.no-mark .l-mark{display:none}
+@media(max-width:760px){body{grid-template:auto minmax(0,1fr) 34dvh/minmax(0,1fr)}nav{order:3;border:0;border-top:1px solid #d5dbdd}}
+@page{size:420mm 297mm;margin:0}
+@media print{body{display:block;height:auto}header,nav{display:none}#view{overflow:visible}#paper{width:420mm;padding:66mm 53mm 0}#paper svg{width:314mm;height:65.5mm}section+section{margin-top:22mm}.l-hit{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/*CSS*/
+</style></head><body>
+<header><h1>Mặt bằng nhà phố 3,5 × 28,5 m</h1><!--LAYERS-->
+<span><button type="button" id="out" aria-label="Thu nhỏ">−</button> <button type="button" id="in" aria-label="Phóng to">+</button> <button type="button" id="fit">Toàn nhà</button> <button type="button" onclick="print()">In A3</button></span></header>
+<nav aria-label="Danh sách phòng"><!--ROOMS-->
+<h2>Điểm cần chốt</h2><ol><li><b>3</b> Cao độ nền chỗ để xe chưa ghi</li><li><b>4</b> Máy giặt vẽ ở cả 2 tầng</li><li><b>5</b> Vị trí tủ lạnh: ở đây theo bản khai triển bếp</li></ol>
+<p>Số thứ tự theo mục 9 của THONG-TIN-NHA.md. Màu sàn chỉ để phân biệt khu vực, không phải vật liệu đã chọn.</p></nav>
+<main id="view" tabindex="0" aria-label="Bản vẽ, kéo để di chuyển"><div id="paper"><!--PLANS--></div></main>
+<script>
+const v=document.getElementById('view'),p=document.getElementById('paper');let z=1;
+function zoom(n,cx=v.clientWidth/2,cy=v.clientHeight/2){n=Math.min(9,Math.max(1,n));const w=p.offsetWidth,h=p.offsetHeight,fx=(v.scrollLeft+cx)/w,fy=(v.scrollTop+cy)/h;z=n;p.style.setProperty('--z',z);v.scrollLeft=fx*p.offsetWidth-cx;v.scrollTop=fy*p.offsetHeight-cy}
+function pick(id){document.querySelectorAll('.hit.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===id));if(id)document.querySelectorAll(`[data-room="${id}"] .hit`).forEach(e=>e.classList.add('on'))}
+document.getElementById('in').onclick=()=>zoom(z*1.5);document.getElementById('out').onclick=()=>zoom(z/1.5);document.getElementById('fit').onclick=()=>{pick();zoom(1);v.scrollTo(0,0)};
+document.querySelectorAll('[data-layer]').forEach(c=>c.onchange=()=>p.classList.toggle('no-'+c.dataset.layer,!c.checked));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{pick(b.dataset.go);const g=document.querySelector(`[data-room="${b.dataset.go}"]`);let r=g.getBoundingClientRect();zoom(z*Math.min(v.clientWidth*.6/r.width,v.clientHeight*.6/r.height));r=g.getBoundingClientRect();const q=v.getBoundingClientRect();v.scrollBy(r.x+r.width/2-q.x-q.width/2,r.y+r.height/2-q.y-q.height/2)});
+v.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const q=v.getBoundingClientRect();zoom(z*Math.exp(-e.deltaY/200),e.clientX-q.x,e.clientY-q.y)},{passive:false});
+let d=null;v.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;d=[e.clientX,e.clientY,v.scrollLeft,v.scrollTop];v.setPointerCapture(e.pointerId);v.classList.add('drag')});
+v.addEventListener('pointermove',e=>{if(d){v.scrollLeft=d[2]-e.clientX+d[0];v.scrollTop=d[3]-e.clientY+d[1]}});
+for(const n of['pointerup','pointercancel'])v.addEventListener(n,()=>{d=null;v.classList.remove('drag')});
+</script></body></html>
