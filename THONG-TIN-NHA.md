@@ -81,6 +81,7 @@ Nguồn:
 
 - Phòng ngủ 2: giường 1600 × 2100, tủ áo sâu 600 × dài 1400, bàn dọc tường trái; cửa ra ban công rộng 1200; ô cửa sổ rộng 600.
 - WC: cửa xếp 750, cửa sổ 600 nhìn ra thông tầng.
+- Vách giữa phòng ngủ 2 và thông tầng vẽ bằng ký hiệu kính (dài ≈ 1000), không ghi cao độ.
 - Ban công: ô mái lấy sáng trên sân sau, phủ 2100 theo bề ngang nhà; lan can/tường cao 900.
 - Trục 1–3 không có lầu, chỉ có mái.
 

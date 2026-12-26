@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dde0df">
+<title>Xem cả nhà 3D</title>
+<link rel="icon" href="data:,">
+<style>/*CSS*/</style>
+</head>
+<body>
+<h1 class="sr">Xem cả nhà 3D</h1>
+<main id="stage">
+  <canvas id="gl" tabindex="0" role="application" aria-label="Mô hình 3D cả nhà" aria-describedby="keys"></canvas>
+  <div id="tags"></div>
+  <div id="cutBox" hidden><label for="cut"><span id="cutName"></span> <output id="cutVal" for="cut"></output></label><input id="cut" type="range" step="20"></div>
+  <div id="pad" hidden role="group" aria-label="Di chuyển">
+    <button type="button" data-k="tl" aria-label="Quay trái"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+    <button type="button" data-k="f" aria-label="Đi tới"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5v-13M4.5 9 10 3.5 15.5 9"/></svg></button>
+    <button type="button" data-k="b" aria-label="Đi lùi"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M4.5 11l5.5 5.5L15.5 11"/></svg></button>
+    <button type="button" data-k="tr" aria-label="Quay phải"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+  </div>
+  <p id="load">Đang dựng nhà</p>
+</main>
+<footer id="strip">
+  <div id="views" role="toolbar" aria-label="Góc nhìn"></div>
+  <div id="tools" role="toolbar" aria-label="Tuỳ chọn">
+    <button type="button" id="bRooms" popovertarget="pRooms" aria-haspopup="dialog">Vào phòng</button>
+    <button type="button" id="bDoors">Mở cửa</button>
+    <button type="button" popovertarget="pLayers" aria-haspopup="dialog">Ẩn hiện</button>
+    <button type="button" popovertarget="pAssume" aria-haspopup="dialog">Giả định</button>
+  </div>
+  <div id="utils" role="toolbar" aria-label="Tiện ích">
+    <button type="button" id="bShot" aria-label="Lưu ảnh" title="Lưu ảnh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.5h3.2l1.3-2h6l1.3 2h3.2v9.5h-15z"/><circle cx="10" cy="11" r="3"/></svg></button>
+    <button type="button" popovertarget="pHelp" aria-haspopup="dialog" aria-label="Cách xem" title="Cách xem"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M7.9 8a2.1 2.1 0 1 1 3.1 1.9c-.7.4-1 .8-1 1.6M10 13.9v.3"/></svg></button>
+  </div>
+</footer>
+
+<div id="pRooms" class="pop" popover role="dialog" aria-labelledby="roomsTitle"><h2 id="roomsTitle">Vào phòng</h2><div id="rooms"></div></div>
+<div id="pLayers" class="pop" popover role="dialog" aria-label="Ẩn hiện">
+  <fieldset><legend>Ẩn hiện</legend>
+    <label class="row"><input type="checkbox" data-layer="mai" checked>Mái</label>
+    <label class="row"><input type="checkbox" data-layer="tran" checked>Trần</label>
+    <label class="row"><input type="checkbox" data-layer="do" checked>Đồ đạc</label>
+    <label class="row"><input type="checkbox" data-layer="ten" checked>Tên phòng</label>
+  </fieldset>
+</div>
+<div id="pAssume" class="pop wide" popover role="dialog" aria-labelledby="asTitle">
+  <h2 id="asTitle">Chỗ đang giả định</h2>
+  <p>Vị trí tường, cầu thang, cao độ tầng, trần và mái lấy từ bản vẽ. Những mục dưới đây bản vẽ không ghi, nên có thể khác thực tế.</p>
+  <ul>
+    <li><b>Mặt tiền:</b> kiểu cổng, kiểu cửa, màu sơn. Vị trí ô cửa theo mặt bằng, chiều cao đo trên mặt cắt.</li>
+    <li><b>Cửa đi và cửa sổ:</b> cửa hai phòng ngủ, cửa ra sân và ban công lấy cao 2,2 m; bệ cửa sổ phòng ngủ 0,9 m, bệ cửa sổ trước nhà 0,4 m.</li>
+    <li><b>Ô nhỏ sát cửa sổ trước nhà:</b> tạm dựng thành bồn cây, bản vẽ không ghi là gì.</li>
+    <li><b>Mái:</b> độ dốc vẽ theo hình (khoảng 17,5% và 12%), không theo số ghi 10% và 7%.</li>
+    <li><b>Mái chỗ để xe, tấm lấy sáng sân sau:</b> vật liệu, cách gắn; độ dốc của tấm sân sau.</li>
+    <li><b>Trần phòng khách:</b> cao 3,0 m tính từ sàn; bản vẽ ghi 3,2 m.</li>
+    <li><b>Nền chỗ để xe:</b> thấp hơn sàn nhà 0,31 m, đo trên hình.</li>
+    <li><b>Lan can, tay vịn thang:</b> kiểu dáng. Tay vịn theo thang cao 0,9 m; tường lan can cạnh thang và cạnh ô thông tầng cao 1,0 m.</li>
+    <li><b>Vách kính giữa phòng ngủ 2 và ô thông tầng:</b> bản vẽ có ký hiệu vách kính nhưng không ghi cao độ, tạm lấy bệ 0,9 m, đỉnh 2,2 m.</li>
+    <li><b>Ban công:</b> dầm nối hai cột phía sau.</li>
+    <li><b>Khe 10 cm sau cầu thang:</b> bản vẽ để trống, tạm xây kín.</li>
+    <li><b>Đồ đạc:</b> chỗ đặt theo mặt bằng, trừ bàn ăn (1,2 × 0,7 m, dời sang sát tường trái), tủ lạnh và khu thay đồ theo thiết kế nội thất đề xuất. Chiều cao và kiểu là phỏng chừng.</li>
+    <li><b>Sàn, tường, màu:</b> chưa có vật liệu trong hồ sơ.</li>
+    <li><b>Nắng:</b> hướng nhà chưa rõ, bóng nắng chỉ để dễ nhìn khối.</li>
+  </ul>
+  <p>Bếp theo phương án 2, xem kỹ hơn ở <a href="../bep-3d/xem-3d.html">trang bếp 3D</a>. Tủ dài khu thay đồ để trống mặt trước vì chưa chốt kính, rèm hay cánh gỗ.</p>
+</div>
+<div id="pHelp" class="pop" popover role="dialog" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">Cách xem</h2>
+  <dl class="touch">
+    <dt>Xoay</dt><dd>Kéo một ngón</dd><dt>Phóng to, thu nhỏ</dt><dd>Chụm hai ngón</dd><dt>Dời khung hình</dt><dd>Kéo hai ngón</dd><dt>Mở, đóng một cửa</dt><dd>Chạm vào cửa</dd>
+  </dl>
+  <dl class="mouse">
+    <dt>Xoay</dt><dd>Kéo chuột trái</dd><dt>Phóng to, thu nhỏ</dt><dd>Lăn chuột</dd><dt>Dời khung hình</dt><dd>Kéo chuột phải</dd><dt>Mở, đóng một cửa</dt><dd>Nhấp vào cửa</dd>
+  </dl>
+  <h3>Khi đứng trong phòng</h3>
+  <dl>
+    <dt>Nhìn quanh</dt><dd>Kéo màn hình</dd><dt>Đi tới một chỗ</dt><dd>Chạm vào sàn</dd><dt>Ra ngoài</dt><dd>Chọn một góc nhìn bên dưới</dd>
+  </dl>
+  <h3 class="mouse">Bàn phím, khi đang chọn khung 3D</h3>
+  <dl class="mouse" id="keys">
+    <dt>Đi trong nhà</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dd><dt>Quay, tiến, lùi</dt><dd><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd><dt>Ra khỏi phòng</dt><dd><kbd>Esc</kbd></dd><dt>Đổi góc nhìn</dt><dd><kbd>1</kbd> đến <kbd>6</kbd></dd>
+  </dl>
+</div>
+<p id="say" class="sr" role="status"></p>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

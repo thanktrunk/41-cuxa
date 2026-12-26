@@ -17,18 +17,20 @@ Trả lời, chú thích trong mã và nội dung trang: tiếng Việt, ngắn 
 |---|---|---|
 | `THONG-TIN-NHA.md` | Tóm tắt hồ sơ kiến trúc sư, điểm chưa rõ, quyết định thiết kế. **Đọc trước tiên.** | sửa tay |
 | `floor-plan/` | Mặt bằng 2 tầng | `plan.py` |
+| `nha-3d/` | Cả nhà bằng three.js: cắt tầng, cắt dọc, đi bộ trong nhà; chi tiết ở `nha-3d/README.md` | `spec.py` (đọc thêm từ `floor-plan/plan.py`, `noi-that/spec.py`, `bep-3d/src/spec.py`) |
 | `noi-that/` | Bản vẽ, phối cảnh, dự toán khu thay đồ và bếp | `spec.py`, đơn giá ở `gia.py` |
 | `bep-3d/` | Mô hình bếp, ảnh render, trình xem 3D; chi tiết ở `bep-3d/README.md` | `src/spec.py` |
 | `bep-3d/phuong-an-1/` | Bếp đúng bản vẽ gốc, giữ để đối chiếu, không sửa | |
 | `index.html`, `trang-chu/` | Trang chủ và ảnh đại diện | sửa tay |
 
-Không sửa tay file được sinh ra: `floor-plan/*.svg`, `floor-plan/floor-plan.html`, `noi-that/thay-do.html`, `noi-that/bep.html`, `bep-3d/xem-3d.html`, `bep-3d/out/`. Sửa nguồn rồi dựng lại.
+Không sửa tay file được sinh ra: `floor-plan/*.svg`, `floor-plan/floor-plan.html`, `noi-that/thay-do.html`, `noi-that/bep.html`, `bep-3d/xem-3d.html`, `bep-3d/out/`, `nha-3d/xem-nha.html`. Sửa nguồn rồi dựng lại.
 
 ## Dựng lại
 
 ```sh
 python3 floor-plan/build.py      # svg + floor-plan.html
 python3 noi-that/build.py        # thay-do.html + bep.html, kèm dự toán
+node nha-3d/build.mjs <node_modules>   # xem-nha.html; chạy lại khi sửa plan.py hoặc một trong các spec.py
 uv run --python 3.13 --with bpy python -B noi-that/render_thay_do.py bep-3d [scale] [samples]
 ```
 
