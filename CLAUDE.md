@@ -33,7 +33,7 @@ uv run --python 3.13 --with bpy python -B noi-that/render_thay_do.py bep-3d [sca
 ```
 
 - Các file `*-A3.pdf` không tự sinh: mở HTML bằng Chrome rồi in ra PDF khổ A3, tỷ lệ 100%.
-- Lệnh cho bếp 3D nằm trong `bep-3d/README.md`. `out/bep.glb` và `out/lightmap.jpg` phải từ cùng một lần chạy `bake.py`; đổi hình học thì bake lại rồi mới build trình xem.
+- Bếp 3D: khi còn đang chỉnh, chạy `bep-3d/lam.sh nhap` (ảnh) hoặc `nhap-3d` (trình xem); chốt rồi mới chạy `bep-3d/lam.sh hoan-thien`. Chi tiết ở `bep-3d/README.md`. `out/bep.glb` và `out/lightmap.jpg` phải từ cùng một lần chạy `bake.py`; đổi hình học thì bake lại rồi mới build trình xem.
 - `render_thay_do.py` dùng chung `core.py`, `materials.py` và texture của `bep-3d`: sửa các file đó thì kiểm tra cả khu thay đồ.
 
 ## Quy ước

@@ -4,3 +4,5 @@ __pycache__/
 /khai trien bep.pdf
 /MATBANG CAI TAO Nha Pho 13-10.pdf
 .idea/
+node_modules/
+/bep-3d/nhap/

@@ -27,15 +27,17 @@ Dựng từ `khai trien bep.pdf` (mặt bằng + 2 mặt đứng). Đây là **p
 
 Kích thước nằm trong `src/spec.py` (tủ dưới: mục PHƯƠNG ÁN 2, dựng hình ở `src/base.py`, đồ trong tủ ở `src/contents.py`), mỗi số ghi rõ nguồn: `DRAWN` (ghi trên bản vẽ), `SCALED` (đo từ hình vẽ), `ASSUMED` (giả định, bản vẽ không nói).
 
-Cần Python có gói `bpy` 5.3, và Node có `three` 0.188 cùng `esbuild` (thư mục `node_modules`).
-
 ```sh
-python src/render.py <thư mục ảnh> --views toan-canh --samples 160 --scale 1     # ảnh; thêm --scheme go|trang, --open 1
-python src/bake.py out --size 4096 --samples 160                       # mô hình + ánh sáng cho trình xem
-node viewer/build.mjs out <node_modules>                               # tạo lại xem-3d.html
-python src/drawing.py ban-ve.html                                      # bản vẽ A3; mở bằng Chrome rồi in ra PDF khổ A3
-python src/save_blend.py bep.blend
+./lam.sh nhap                    # 2 ảnh nháp vào nhap/; chọn góc khác: ./lam.sh nhap goc-l,ngan-chau
+./lam.sh nhap-3d                 # trình xem nháp: nhap/xem-3d.html
+./lam.sh hoan-thien              # làm lại tất cả: trình xem, bản vẽ A3, bep.blend, 12 ảnh
+./lam.sh hoan-thien ngan-chau    # như trên nhưng chỉ render lại ảnh nêu tên
+./lam.sh hoan-thien khong-anh    # như trên nhưng không render ảnh
 ```
+
+Bản nháp chỉ ghi vào `nhap/` (không commit). Bản hoàn thiện làm trong thư mục tạm, xong hết mới thay file thật.
+
+Cần [uv](https://docs.astral.sh/uv/) (tự tải Python và `bpy` 5.3.1, Pillow ở lần chạy đầu, khá lâu), Node và Chrome. Đã có sẵn Python kèm hai gói này thì đặt `BEP_PY=<đường dẫn python>`. Muốn chạy riêng từng bước thì xem các lệnh trong `lam.sh`.
 
 `out/bep.glb` và `out/lightmap.jpg` phải lấy từ cùng một lần chạy `bake.py`.
 
