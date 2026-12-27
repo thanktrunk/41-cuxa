@@ -1,11 +1,13 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, Color, HemisphereLight, DirectionalLight, PointLight, PMREMGenerator, NeutralToneMapping, PCFShadowMap, Group, Mesh, MeshBasicMaterial, BufferGeometry, Float32BufferAttribute, PlaneGeometry, ShadowMaterial, Raycaster, Vector2, Vector3, Box3, MathUtils, DoubleSide, Timer } from 'three';
+import { WebGLRenderer, Scene, PerspectiveCamera, Color, HemisphereLight, DirectionalLight, PointLight, SpotLight, PMREMGenerator, NeutralToneMapping, PCFShadowMap, Group, Mesh, MeshBasicMaterial, BufferGeometry, Float32BufferAttribute, PlaneGeometry, CircleGeometry, ShadowMaterial, Raycaster, Vector2, Vector3, Box3, MathUtils, DoubleSide, Timer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { sections } from './geo.js';
 import { materials, bakeOcclusion, cutH, cutY } from './shade.js';
 import { buildHouse, buildDoors } from './house.js';
 import { buildFurniture } from './furniture.js';
 import { Walker } from './walk.js';
+import { Tour } from './tour.js';
 
 const $ = (s) => document.querySelector(s), D = JSON.parse($('#data').textContent), stage = $('#stage'), canvas = $('#gl');
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), say = (t) => { $('#say').textContent = t; };
@@ -25,6 +27,11 @@ const sun = new DirectionalLight('#fff6ea', 2.7), mid = new Vector3(14, 3, 1.75)
 sun.position.copy(mid).add(new Vector3(-9, 19, 10)); sun.target.position.copy(mid); sun.castShadow = true;
 Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 13, bottom: -13, near: 1, far: 45 }); sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .025; sun.shadow.radius = 2;
 scene.add(sun, sun.target);
+// gương lavabo hai tầng: đèn thanh rọi xuống, tầm ngắn nên không đổ bóng; mặt gương soi thật nhưng chỉ bật khi đang đứng gần phía trước vì mỗi khung hình phải vẽ thêm một lần
+const glasses = D.furn.filter((f) => f.k === 'guongden').map(({ r, h, f }) => {
+  const x = (r[0] + r[2]) / 2000, z = f ? D.F1 : 0, l = new SpotLight('#ffe6bd', 5, 1.9, 1.15, 1, 1.4); l.position.set(x, (z + h[1]) / 1000, r[3] / 1000 - .092); l.target.position.set(x, z / 1000, r[3] / 1000 - .212); scene.add(l, l.target);
+  const m = new Reflector(new CircleGeometry((r[2] - r[0] - 24) / 2000, 72), { textureWidth: 1024, textureHeight: 1024, clipBias: .002, multisample: 4 }); m.position.set(x, z / 1000 + (h[0] + h[1]) / 2000, (r[3] - 23) / 1000); m.rotation.y = Math.PI; m.visible = false; scene.add(m); return m;
+});
 const lamps = [0, 1].map(() => { const l = new PointLight('#fff1de', 0, 7, 1.6); scene.add(l); return l; });
 
 // --- mô hình
@@ -36,7 +43,7 @@ const ground = new Mesh(new PlaneGeometry(120, 120), new ShadowMaterial({ opacit
 // --- mặt tô chỗ cắt
 const caps = new Group(); scene.add(caps);
 const STRUCT = new Set(['tuong', 'ngoai', 'san_lau', 'be_tong']), capMat = {};
-const capColor = (m) => (STRUCT.has(m) ? '#4b4640' : m === 'go' || m === 'wood' ? '#a9855a' : m === 'go_dam' ? '#6b482d' : m === 'thep' || m === 'den' ? '#2d2f30' : m === 'trang' || m === 'tran' ? '#cfcac0' : '#' + mats[m].color.clone().multiplyScalar(.75).getHexString());
+const capColor = (m) => (STRUCT.has(m) ? '#4b4640' : m === 'go' || m === 'wood' ? '#c2b59c' : m === 'go_dam' ? '#b3a48a' : m === 'thep' || m === 'den' ? '#2d2f30' : m === 'trang' || m === 'tran' ? '#cfcac0' : '#' + mats[m].color.clone().multiplyScalar(.75).getHexString());
 const hidden = new Set();
 const mode = { cut: null, at: { h0: 2100, h1: D.F1 + 2100, y: 1760 } };
 function redraw() {
@@ -54,6 +61,7 @@ function redraw() {
     for (const c in bins) { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(bins[c], 3)); caps.add(new Mesh(g, capMat[c] ??= new MeshBasicMaterial({ color: c, side: DoubleSide }))); }
   }
   for (const m of meshes) m.visible = !off(m.userData.group);
+  for (const d of doors) if (d.fan) d.fan.visible = !off('tran');
   shade();
 }
 const shade = () => { renderer.shadowMap.needsUpdate = true; dirty = true; };
@@ -93,7 +101,8 @@ function go(to, ms, done) {
   if (calm.matches || !ms) { fly = null; aim(to); done?.(); return; }
   fly = { a: now(), b: to, t: 0, ms, done }; dirty = true;
 }
-function setView(id, ms = 1100) {
+function setView(id, ms = 1100, glide = false) {
+  endTour();
   const v = VIEWS[id], leaving = walker.on; view = id;
   const from = now(); walker.on = false; orbit.target.copy(from.target);
   stage.classList.remove('walk'); $('#pad').hidden = true;
@@ -104,26 +113,51 @@ function setView(id, ms = 1100) {
   redraw(); chrome();
   const to = fit(v); fitAspect = camera.aspect;
   // xả quán tính còn lại của lần kéo trước, nếu không máy quay sẽ trôi tiếp sau khi tới nơi
-  go(to, leaving ? 0 : ms, () => { orbit.enableDamping = false; orbit.update(); aim(to); orbit.target.copy(to.target); orbit.enabled = true; orbit.update(); orbit.enableDamping = !calm.matches; });
+  go(to, leaving && !glide ? 0 : ms, () => { orbit.enableDamping = false; orbit.update(); aim(to); orbit.target.copy(to.target); orbit.enabled = true; orbit.update(); orbit.enableDamping = !calm.matches; });
   say(v.name);
 }
 // --- vào phòng: chỗ đứng và điểm nhìn (mm)
 const SPAWN = {
-  xe: [600, 1500, 4350, 1900], khach: [5000, 1500, 11000, 1750], tho: [9900, 1150, 12200, 2900], bep: [15450, 1350, 18900, 2500], wc1: [20800, 2280, 20350, 3300, -.5], lavabo: [20700, 1050, 19700, 1900],
+  xe: [600, 1500, 4350, 1900], khach: [5000, 1500, 11000, 1750], tho: [9600, 1500, 13080, 1850], bep: [15450, 1350, 18900, 2500], wc1: [20800, 2280, 20350, 3300, -.5], lavabo: [20700, 1050, 19700, 1900],
   ngu1: [21450, 1000, 24300, 1900], thaydo: [25000, 1500, 26200, 3000], san: [28000, 420, 26600, 1900], kho: [27250, 2000, 27700, 3300],
   chung: [15500, 1500, 19000, 2100], thong: [20850, 420, 19700, 1900, -.5], wc2: [21600, 2300, 20500, 3300, -.4], ngu2: [22350, 1000, 25600, 2300], bancong: [27900, 2850, 26700, 700, -.2],
 };
 let room = null, wide = false, from = null; const kept = new Set(); const SMALL = new Set(['wc1', 'wc2', 'kho', 'san', 'thaydo', 'lavabo']);
 function enter(id) {
+  endTour();
   const r = D.rooms.find((q) => q.id === id), [x, y, tx, ty, tilt] = SPAWN[id];
   orbit.enabled = false; mode.cut = null;
-  // trong phòng thì luôn có mái và trần; ra ngoài sẽ trả lại lựa chọn cũ
-  for (const k of ['mai', 'tran']) if (hidden.delete(k)) { kept.add(k); $(`[data-layer=${k}]`).checked = true; }
+  roofOn();
   redraw(); setDoors(true, true);
   const h = r.f ? D.F1 : id === 'xe' ? D.YARD : 0; walker.enter(x, y, h, Math.atan2(ty - y, tx - x)); room = id; wide = SMALL.has(id); from = where()?.id; if (tilt) walker.pitch = tilt;
   stage.classList.add('walk'); $('#pad').hidden = false; view = null; fly = null; light(); chrome(); camera.fov = lens(); walkCam(); $('#pRooms').hidePopover(); canvas.focus({ preventScroll: true });
   say('Đang đứng trong ' + nice(r.name));
 }
+// trong phòng thì luôn có mái và trần; ra ngoài sẽ trả lại lựa chọn cũ
+function roofOn() { for (const k of ['mai', 'tran']) if (hidden.delete(k)) { kept.add(k); $(`[data-layer=${k}]`).checked = true; } }
+
+// --- tham quan tự động: từ toàn cảnh bay xuống cổng, đi hết hai tầng rồi bay ra phía sau
+let tour = null, pace = 1; const PACE = [1, 1.2, 1.5, 2];      // bấm nút tốc độ thì đổi vòng qua các mức này
+function startTour() {
+  if (walker.on) setView('tong', 0);
+  endTour(); tour = new Tour(); orbit.enabled = false; mode.cut = null; roofOn(); sun.position.z = mid.z + 10; view = null; redraw(); setDoors(true); chrome(); tourBar();
+  const [x, y] = Tour.start, eye = new Vector3(x / 1000, D.STREET / 1000 + 1.6, y / 1000); wide = false;
+  const walk = () => {
+    walker.enter(x, y, D.STREET, 0); room = 'xe'; from = null; stage.classList.add('walk'); light(); chrome(); camera.fov = lens(); walkCam(); tourBar(); canvas.focus({ preventScroll: true });
+  };
+  go(fit(VIEWS.tong), 900, () => go({ pos: eye, target: eye.clone().add(new Vector3(3, 0, 0)), fov: lens() }, 4200, walk));
+}
+function endTour() { if (!tour) return; tour = null; tourBar(); }
+/** Dừng giữa chừng: đang trong nhà thì đứng lại đó để tự đi tiếp, đang bay thì về toàn cảnh. */
+function quitTour() { if (!tour) return; const inside = walker.on; endTour(); if (!inside) { setView('tong'); return; } $('#pad').hidden = false; chrome(); canvas.focus({ preventScroll: true }); }
+function pauseTour(on = !tour.paused) { if (!tour || !walker.on) return; tour.paused = on; tourBar(); dirty = true; }
+function tourBar() {
+  $('#tourBar').hidden = !tour; if (!tour) return;
+  $('#pad').hidden = true; $('#tourCap').textContent = tour.cap; $('#tourPause').textContent = tour.paused ? 'Đi tiếp' : 'Tạm dừng'; $('#tourPause').disabled = !walker.on;
+}
+const paceText = () => { const s = String(pace).replace('.', ','); $('#tourPace b').textContent = s + '×'; $('#tourPace').setAttribute('aria-label', `Tốc độ ${s} lần`); };
+$('#tourPace').onclick = () => { pace = PACE[(PACE.indexOf(pace) + 1) % PACE.length]; paceText(); say($('#tourPace').getAttribute('aria-label')); }; paceText();
+$('#tourPause').onclick = () => pauseTour(); $('#tourQuit').onclick = quitTour;
 const lens = () => clamp((wide ? 80 : 68) / Math.sqrt(Math.max(.55, Math.min(1, camera.aspect))), 60, 88);
 function walkCam() { const { pos, dir } = walker.pose(); camera.position.copy(pos); camera.updateProjectionMatrix(); camera.lookAt(pos.clone().add(dir)); dirty = true; }
 /** Hai đèn trần đi theo người, chỉ sáng ở phòng đang đứng. */
@@ -135,8 +169,8 @@ const size = (r) => r.rects.reduce((s, q) => s + (q[2] - q[0]) * (q[3] - q[1]), 
 function light() { const L = LAMP[room], f = walker.h > 2000 ? D.F1 : 0; lamps.forEach((l, i) => { const p = L?.[i]; l.intensity = p ? 3.2 : 0; if (p) l.position.set(p[0] / 1000, (f + 2450) / 1000, p[1] / 1000); }); }
 
 // --- cửa
-function setDoors(open, instant) { for (const d of doors) { d.goal = open ? 1 : 0; if (instant || calm.matches) { d.t = d.goal; d.set(d.t); } } syncDoors(); shade(); }
-const syncDoors = () => { const open = doors.every((d) => d.goal); $('#bDoors').textContent = open ? 'Đóng cửa' : 'Mở cửa'; $('#bDoors').dataset.open = open ? 1 : ''; };
+function setDoors(open, instant) { for (const d of doors) if (!d.own) { d.goal = open ? 1 : 0; if (instant || calm.matches) { d.t = d.goal; d.set(d.t); } } syncDoors(); shade(); }
+const syncDoors = () => { const open = doors.every((d) => d.own || d.goal); $('#bDoors').textContent = open ? 'Đóng cửa' : 'Mở cửa'; $('#bDoors').dataset.open = open ? 1 : ''; };
 
 // --- nhãn phòng
 const tags = D.rooms.map((r) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag'; b.innerHTML = `<b></b>${r.area ? '<span></span>' : ''}`; b.firstChild.textContent = nice(r.name); if (r.area) b.lastChild.textContent = String(r.area).replace('.', ',') + ' m²'; b.title = 'Vào ' + nice(r.name); b.onclick = () => enter(r.id); $('#tags').append(b); return { b, r, p: new Vector3(r.at[0] / 1000, ((r.f ? D.F1 : 0) + 300) / 1000, r.at[1] / 1000) }; });
@@ -156,12 +190,13 @@ function placeTags() {
 }
 
 // --- giao diện
+{ const b = document.createElement('button'); b.type = 'button'; b.dataset.view = 'tour'; b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2v11.6L15.5 10z"/></svg>Tham quan'; b.title = 'Máy quay tự đi một vòng khắp nhà'; b.onclick = startTour; $('#views').append(b); }
 for (const [id, v] of Object.entries(VIEWS)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.name; b.dataset.view = id; b.onclick = () => setView(id); $('#views').append(b); }
 for (const f of [0, 1]) { const h = document.createElement('h3'); h.textContent = f ? 'Lầu 1' : 'Tầng trệt'; $('#rooms').append(h); const ul = document.createElement('div'); ul.className = 'grid'; for (const r of D.rooms.filter((q) => q.f === f)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.room = r.id; b.textContent = nice(r.name); b.onclick = () => enter(r.id); ul.append(b); } $('#rooms').append(ul); }
 const cutIn = $('#cut'), CUT = { h0: ['Cắt ngang ở độ cao', 200, 2900, 0], h1: ['Cắt ngang ở độ cao', D.F1 + 200, D.F1 + 2900, D.F1], y: ['Cắt dọc, cách tường trái', 60, 3440, 0] };
 function chrome() {
-  for (const b of $('#views').children) b.setAttribute('aria-pressed', b.dataset.view === view); for (const b of document.querySelectorAll('[data-room]')) b.setAttribute('aria-pressed', walker.on && b.dataset.room === room);
-  $('#views [aria-pressed=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); $('#bRooms').setAttribute('aria-pressed', walker.on); const c = CUT[mode.cut]; $('#cutBox').hidden = !c;
+  for (const b of $('#views').children) b.setAttribute('aria-pressed', b.dataset.view === (tour ? 'tour' : view)); for (const b of document.querySelectorAll('[data-room]')) b.setAttribute('aria-pressed', walker.on && b.dataset.room === room);
+  $('#views [aria-pressed=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); $('#bRooms').setAttribute('aria-pressed', walker.on && !tour); const c = CUT[mode.cut]; $('#cutBox').hidden = !c;
   if (c) { $('#cutName').textContent = c[0]; cutIn.min = c[1]; cutIn.max = c[2]; cutIn.value = mode.at[mode.cut]; cutText(); }
 }
 const cutText = () => { const v = mode.at[mode.cut] - CUT[mode.cut][3]; $('#cutVal').textContent = (v / 1000).toFixed(2).replace('.', ',') + ' m'; cutIn.setAttribute('aria-valuetext', $('#cutVal').textContent); };
@@ -180,10 +215,10 @@ function pick(e) {
 const tagAt = (e) => tags.find(({ b }) => { if (b.hidden) return false; const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
 // kéo hoặc lăn chuột khi máy quay đang bay: dừng bay tại chỗ và cho điều khiển ngay
 for (const k of ['pointerdown', 'wheel']) canvas.addEventListener(k, () => {
-  if (!fly || walker.on) return;
+  if (!fly || walker.on || tour) return;
   orbit.target.copy(fly.a.target).lerp(fly.b.target, ease(fly.t)); fly = null; orbit.enableDamping = false; orbit.enabled = true; orbit.update(); orbit.enableDamping = !calm.matches;
 }, { capture: true, passive: true });
-canvas.addEventListener('pointerdown', (e) => { if (down) { down.far = true; return; }      // ngón thứ hai: đang chụm, không phải chạm
+canvas.addEventListener('pointerdown', (e) => { if (tour) pauseTour(true); if (down) { down.far = true; return; }      // ngón thứ hai: đang chụm, không phải chạm
   down = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, id: e.pointerId, far: !!document.querySelector('.pop:popover-open') };      // đang mở bảng thì lần chạm này chỉ để đóng bảng
   if (walker.on) canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
@@ -197,13 +232,14 @@ canvas.addEventListener('pointerup', (e) => {
   if (down?.id !== e.pointerId) return; const tap = !down.far; down = null; if (!tap || e.button) return;
   const tag = tagAt(e); if (tag) { enter(tag.r.id); return; }
   const h = pick(e), d = h?.object.userData.door;
-  if (d) { d.goal = d.goal ? 0 : 1; syncDoors(); dirty = true; } else if (walker.on && h && h.face.normal.y > .8) walker.goal = [h.point.x * 1000, h.point.z * 1000];
+  if (d) { d.goal = d.goal ? 0 : 1; syncDoors(); dirty = true; } else if (walker.on && !tour && h && h.face.normal.y > .8) walker.goal = [h.point.x * 1000, h.point.z * 1000];
   dirty = true;
 });
 for (const k of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(k, (e) => { if (down?.id === e.pointerId) down = null; });
 const KEY = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr' };
 canvas.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (tour) { if (e.key === ' ') { e.preventDefault(); pauseTour(); return; } if (e.key === 'Escape') { quitTour(); return; } if (KEY[e.code]) { if (!walker.on) return; quitTour(); } }
   const id = Object.keys(VIEWS)[+e.key - 1]; if (id) { setView(id); return; }
   if (walker.on) { if (KEY[e.code]) { walker.keys.add(KEY[e.code]); dirty = true; e.preventDefault(); } else if (e.key === 'Escape') setView(walker.h > 2000 ? 'lau' : 'tret'); return; }
   const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], zoom = { '+': .87, '=': .87, '-': 1.15 }[e.key]; if (!turn && !zoom || !orbit.enabled) return;
@@ -222,23 +258,40 @@ for (const b of $('#pad').children) { const k = b.dataset.k, off = () => walker.
 let first = true;
 new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (first) { first = false; setView('tong', 0); } else if (walker.on) { camera.fov = lens(); walkCam(); } else if (view && (camera.aspect / fitAspect < .95 || camera.aspect / fitAspect > 1.15)) setView(view, 0);      // fit() chỉ chừa lề 7%
   dirty = true; document.documentElement.style.setProperty('--strip', $('#strip').offsetHeight + 'px'); }).observe(stage);
-const render = () => { camera.near = walker.on ? .04 : .3; camera.updateProjectionMatrix(); renderer.render(scene, camera); };
+const render = () => { for (const g of glasses) g.visible = walker.on && !hidden.has('do') && camera.position.z < g.position.z && camera.position.distanceTo(g.position) < (g.position.y > 3 ? 2.2 : 4.5); camera.near = walker.on ? .04 : .3; camera.updateProjectionMatrix(); renderer.render(scene, camera); };
 const clock = new Timer(), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 renderer.setAnimationLoop((t) => {
   clock.update(t); const dt = Math.min(clock.getDelta(), .1);
   if (fly) {
-    const f = fly; f.t = Math.min(1, f.t + dt * 1000 / f.ms); const k = ease(f.t), a = f.a, b = f.b;
+    const f = fly; f.t = Math.min(1, f.t + dt * (tour ? pace : 1) * 1000 / f.ms); const k = ease(f.t), a = f.a, b = f.b;
     const target = a.target.clone().lerp(b.target, k), oa = a.pos.clone().sub(a.target), ob = b.pos.clone().sub(b.target), len = Math.exp(lerp(Math.log(oa.length()), Math.log(ob.length()), k));
     const pa = Math.acos(clamp(oa.y / oa.length(), -1, 1)), pb = Math.acos(clamp(ob.y / ob.length(), -1, 1)), za = Math.atan2(oa.x, oa.z); let zb = Math.atan2(ob.x, ob.z); zb += Math.round((za - zb) / (2 * Math.PI)) * 2 * Math.PI;
     aim({ pos: new Vector3().setFromSphericalCoords(len, lerp(pa, pb, k), lerp(za, zb, k)).add(target), target, fov: lerp(a.fov, b.fov, k) });
     if (f.t >= 1) { fly = null; f.done?.(); }
   } else if (walker.on) {
     const d = lens() - camera.fov; if (Math.abs(d) > .05) { camera.fov += calm.matches ? d : d * (1 - Math.exp(-dt * 9)); walkCam(); }
-    if (walker.step(dt)) { walkCam(); const r = where()?.id; if (r && r !== from) { from = null; if (r !== room) { room = r; wide &&= SMALL.has(r); light(); chrome(); say('Đang đứng trong ' + nice(D.rooms.find((q) => q.id === r).name)); } } }
+    if (tour && !tour.paused) {
+      const cap = tour.cap, n = Math.ceil(dt * pace / .02), s = dt * pace / n; let end = false;      // chia nhỏ bước để chạy nhanh vẫn bám đúng lộ trình
+      if (calm.matches) end = tour.jump(walker, dt * pace, D.F1); else for (let i = 0; i < n && !end; i++) end = tour.step(walker, s);
+      if (end) { setView('sau', 2600, true); return; }
+      walkCam(); if (tour.cap !== cap) tourBar();
+    }
+    if (walker.step(dt) || tour) { walkCam(); const r = where()?.id; if (r && r !== from) { from = null; if (r !== room) { room = r; wide = tour ? r === 'wc1' || r === 'wc2' : wide && SMALL.has(r); light(); chrome(); say('Đang đứng trong ' + nice(D.rooms.find((q) => q.id === r).name)); } } }
   } else if (orbit.enabled) orbit.update(dt);
   let swing = false;
   for (const d of doors) if (d.t !== d.goal) { d.t = calm.matches ? d.goal : clamp(d.t + Math.sign(d.goal - d.t) * dt * 1.7, 0, 1); d.set(ease(d.t)); swing = true; }
+  // quạt chỉ quay khi đang đi trong nhà và quạt ở gần, phía trước mặt, để máy không phải vẽ liên tục
+  if (walker.on && !fly && !calm.matches) for (const d of doors) if (d.fan?.visible && d.t > 0) {
+    const v = new Vector3(d.fan.position.x, d.at, d.fan.position.z).sub(camera.position);
+    if (v.length() < 11 && Math.abs(v.y) < 2.6 && v.dot(camera.getWorldDirection(new Vector3())) > -.8) { d.fan.rotation.y -= dt * 7 * d.t; dirty = true; }
+  }
   if (swing) shade();
   if (dirty) { dirty = false; render(); placeTags(); document.documentElement.dataset.ready = '1'; $('#load').hidden = true; }
 });
-window.__nha = { D, B, walker, setView, enter, camera, orbit, doors, setDoors, renderer, mode, redraw };
+/** Chạy thử lộ trình tham quan không cần chờ: trả về thời lượng và các chỗ đi xuyên tường hoặc đồ đạc. */
+function checkTour() {
+  const w = new Walker(D, camera, B.solids, []), t = new Tour(), hit = []; w.furniture = true; w.enter(...Tour.start, D.STREET, 0); let s = 0, top = 0;
+  while (!t.step(w, 1 / 60) && s < 600) { w.step(1 / 60); s += 1 / 60; top = Math.max(top, w.h); if (!w.free(w.x, w.y, w.h)) { const q = [Math.round(w.x), Math.round(w.y), Math.round(w.h)]; if (!hit.length || Math.hypot(q[0] - hit.at(-1)[0], q[1] - hit.at(-1)[1]) > 150) hit.push(q); } }
+  return { giay: Math.round(s), cuoi: [Math.round(w.x), Math.round(w.y), Math.round(w.h)], vuong: hit };
+}
+window.__nha = { startTour, checkTour, D, B, walker, setView, enter, camera, orbit, doors, setDoors, renderer, mode, redraw };

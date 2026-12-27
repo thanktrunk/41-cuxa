@@ -26,6 +26,10 @@ body { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); block
 #pad { position: absolute; inset-block-end: 16px; inset-inline: 0; margin-inline: auto; inline-size: fit-content; display: flex; gap: 6px; }
 #pad button { min-inline-size: 48px; padding: 0; background: rgb(255 255 255 / .92); border-radius: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
 
+#tourBar { position: absolute; inset-block-end: 16px; inset-inline: 0; margin-inline: auto; inline-size: fit-content; max-inline-size: calc(100% - 20px); display: flex; align-items: center; background: rgb(255 255 255 / .94); border-radius: 8px; padding-inline: 14px 4px; }
+#tourCap { font-weight: 600; min-inline-size: 8.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #tourPause { min-inline-size: 6.6em; } #tourPace { gap: 5px; } #tourPace b { font-weight: 600; min-inline-size: 2em; font-variant-numeric: tabular-nums; } #tourBar button { border-radius: 6px; } #tourBar button:disabled { opacity: .4; cursor: default; }
+[data-view=tour] svg { margin-inline-end: 5px; inline-size: 16px; block-size: 16px; }
+
 #strip { display: flex; flex-wrap: wrap; background: var(--paper); border-block-start: 1px solid var(--rule); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); padding-block-end: env(safe-area-inset-bottom); position: relative; z-index: 1; }
 #strip > div { display: flex; align-items: stretch; }
 #views { flex: 1 1 auto; min-inline-size: 0; padding-inline: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -53,5 +57,5 @@ dl { display: grid; grid-template-columns: auto auto; gap: 7px 16px; } dt { colo
 kbd { font: inherit; font-size: 13px; display: inline-block; min-inline-size: 22px; padding: 1px 5px; text-align: center; border: 1px solid var(--rule); border-radius: 3px; }
 @media (pointer: coarse) { .mouse { display: none; } } @media (pointer: fine) { .touch { display: none; } }
 @container page (inline-size < 1080px) { #views { flex-basis: 100%; border-block-end: 1px solid var(--rule); } #tools { flex: 1; border: 0; } }
-@container page (inline-size < 520px) { #strip { --pad: 7px; } #tools, #utils { padding-inline: 2px; } #strip #bDoors { min-inline-size: 5.6em; } #views { padding-inline: 4px; --pad: 6px; } #strip button { font-size: 13.5px; } #utils { border: 0; } #strip #utils button { min-inline-size: 36px; } }
+@container page (inline-size < 520px) { #tourPace span { display: none; } #strip { --pad: 7px; } #tools, #utils { padding-inline: 2px; } #strip #bDoors { min-inline-size: 5.6em; } #views { padding-inline: 4px; --pad: 6px; } #strip button { font-size: 13.5px; } #utils { border: 0; } #strip #utils button { min-inline-size: 36px; } }
 @media (forced-colors: active) { button { border: 1px solid ButtonText; } }

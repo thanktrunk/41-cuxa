@@ -20,6 +20,7 @@
     <button type="button" data-k="b" aria-label="Đi lùi"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M4.5 11l5.5 5.5L15.5 11"/></svg></button>
     <button type="button" data-k="tr" aria-label="Quay phải"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
   </div>
+  <div id="tourBar" hidden role="group" aria-label="Tham quan"><span id="tourCap"></span><button type="button" id="tourPause">Tạm dừng</button><button type="button" id="tourPace" title="Đổi tốc độ tham quan"><span>Tốc độ</span><b></b></button><button type="button" id="tourQuit">Thoát</button></div>
   <p id="load">Đang dựng nhà</p>
 </main>
 <footer id="strip">
@@ -49,19 +50,35 @@
   <h2 id="asTitle">Chỗ đang giả định</h2>
   <p>Vị trí tường, cầu thang, cao độ tầng, trần và mái lấy từ bản vẽ. Những mục dưới đây bản vẽ không ghi, nên có thể khác thực tế.</p>
   <ul>
-    <li><b>Mặt tiền:</b> kiểu cổng, kiểu cửa, màu sơn. Vị trí ô cửa theo mặt bằng, chiều cao đo trên mặt cắt.</li>
-    <li><b>Cửa đi và cửa sổ:</b> cửa hai phòng ngủ, cửa ra sân và ban công lấy cao 2,2 m; bệ cửa sổ phòng ngủ 0,9 m, bệ cửa sổ trước nhà 0,4 m.</li>
-    <li><b>Ô nhỏ sát cửa sổ trước nhà:</b> tạm dựng thành bồn cây, bản vẽ không ghi là gì.</li>
+    <li><b>Mặt tiền:</b> kiểu cổng, kiểu cửa. Tường quanh cổng sơn nâu ngả đỏ theo yêu cầu chủ nhà, mã màu là tạm chọn. Vị trí ô cửa theo mặt bằng, chiều cao đo trên mặt cắt.</li>
+    <li><b>Vật liệu cửa:</b> tất cả cửa đi và cửa sổ là nhôm Xingfa sơn trắng theo yêu cầu chủ nhà; kính trong ở cửa chính, cửa ra sân và cửa sổ, kính mờ ở cửa phòng ngủ và WC là tạm chọn. Cổng là sắt sơn trắng theo yêu cầu chủ nhà.</li>
+    <li><b>Cửa đi và cửa sổ:</b> cửa hai phòng ngủ, cửa ra sân và ban công lấy cao 2,2 m; bệ cửa sổ phòng ngủ 0,9 m.</li>
+    <li><b>Cửa chính:</b> 4 cánh, đặt giữa nhà theo yêu cầu chủ nhà; rộng 2,0 m và kiểu xếp là tạm chọn. Bản vẽ gốc là 2 cánh rộng 1,6 m lệch phải, cạnh cửa sổ 0,5 m nay đã bỏ.</li>
+    <li><b>Ô nhỏ bên trái cửa chính:</b> tạm dựng thành bồn cây và thu ngắn để không chắn cửa, bản vẽ không ghi là gì.</li>
+    <li><b>Tường phải chỗ để xe:</b> xây cao 2,0 m tính từ nền sân, phía trên lắp bông gió theo yêu cầu chủ nhà; kiểu viên và thanh giằng 10 cm trên đỉnh để đỡ khung mái là tạm chọn.</li>
     <li><b>Mái:</b> độ dốc vẽ theo hình (khoảng 17,5% và 12%), không theo số ghi 10% và 7%.</li>
-    <li><b>Mái chỗ để xe, tấm lấy sáng sân sau:</b> vật liệu, cách gắn; độ dốc của tấm sân sau.</li>
-    <li><b>Trần phòng khách:</b> cao 3,0 m tính từ sàn; bản vẽ ghi 3,2 m.</li>
+    <li><b>Mái chỗ để xe, tấm lấy sáng sân sau:</b> khung mái chỗ để xe sơn trắng theo yêu cầu chủ nhà; vật liệu, cách gắn; độ dốc của tấm sân sau.</li>
+    <li><b>Trần phòng khách:</b> cao 3,4 m, ước theo ảnh phần thô; bản vẽ ghi 3,2 m.</li>
+    <li><b>Vách thờ:</b> hốc vòm, ô trống bên phải và dầm hạ trần dựng theo ảnh phần thô, ước tỷ lệ từ ảnh nên có thể lệch 5–10 cm; hốc sâu 5 cm là tạm lấy. Ô trống lắp bông gió theo yêu cầu chủ nhà, viên vuông khoảng 20 cm cùng kiểu với phòng ngủ 1 là tạm chọn.</li>
+    <li><b>Tượng trong hốc vòm:</b> Thánh Giá cao 88 cm, tượng Đức Mẹ và Thánh Giuse cao 60 cm; cỡ, dáng và độ cao treo là tạm chọn.</li>
+    <li><b>Kệ thờ gia tiên:</b> treo ở tường phải khu thờ theo yêu cầu chủ nhà; kệ 107 × 48 cm, mặt kệ cao 1,27 m, chỗ treo và đồ thờ là tạm chọn, khung ảnh để trống.</li>
+    <li><b>Sàn WC, lavabo và sân trước:</b> gạch nâu đậm, ốp chân tường WC và sân trước cao 40 cm cùng màu theo yêu cầu chủ nhà; cỡ viên và mã màu là tạm chọn.</li>
     <li><b>Nền chỗ để xe:</b> thấp hơn sàn nhà 0,31 m, đo trên hình.</li>
-    <li><b>Lan can, tay vịn thang:</b> kiểu dáng. Tay vịn theo thang cao 0,9 m; tường lan can cạnh thang và cạnh ô thông tầng cao 1,0 m.</li>
-    <li><b>Vách kính giữa phòng ngủ 2 và ô thông tầng:</b> bản vẽ có ký hiệu vách kính nhưng không ghi cao độ, tạm lấy bệ 0,9 m, đỉnh 2,2 m.</li>
-    <li><b>Ban công:</b> dầm nối hai cột phía sau.</li>
+    <li><b>Lan can, tay vịn thang:</b> kiểu dáng; song sắt màu trắng theo yêu cầu chủ nhà. Tay vịn theo thang cao 0,9 m; tường lan can cạnh thang cao 1,0 m. Lan can quanh ô thông tầng đổi từ tường xây sang song sắt trắng, tay vịn gỗ cao 1,05 m theo yêu cầu chủ nhà.</li>
+    <li><b>Bông gió giữa bếp và phòng ngủ 1:</b> thay ô kính theo yêu cầu chủ nhà; ô rộng 0,74 m, từ 0,9 m đến 2,2 m, viên vuông 18,5 cm hình thoi màu trắng là tạm chọn. Rèm vải che ô này treo phía phòng ngủ theo yêu cầu chủ nhà, nhấp vào rèm để kéo; màu và cỡ là tạm chọn.</li>
+    <li><b>Cửa sổ giữa phòng ngủ 2 và không gian chung:</b> thay vách kính của bản vẽ theo yêu cầu chủ nhà; rộng 1,0 m, bệ 0,9 m, đỉnh 2,2 m, kiểu lùa hai cánh là tạm chọn.</li>
+    <li><b>Rèm cửa chính:</b> hai cánh vải treo phía phòng khách theo yêu cầu chủ nhà; màu, cỡ là tạm chọn, nhấp vào rèm để kéo.</li>
+    <li><b>Quạt trần:</b> sáu quạt ở phòng khách, khu thờ, chỗ ăn, hai phòng ngủ và không gian chung trên lầu theo yêu cầu chủ nhà; kiểu 5 cánh, đường kính 1–1,4 m, chỗ treo là tạm chọn. Nhấp vào quạt để bật, tắt.</li>
+    <li><b>Tường WC hai tầng:</b> ốp gạch vuông nhỏ xen màu be và nâu theo yêu cầu chủ nhà; viên 10 × 10 cm, sắc độ và chiều cao ốp là tạm chọn. Trên lầu ốp mặt ngoài phía thông tầng, phía không gian chung; quanh lavabo và trong phòng ngủ 2 sơn trắng. Gương tròn đường kính 64 cm và đèn rọi xuống trên lavabo cũng theo yêu cầu chủ nhà; đỉnh gương tầng trệt cao 1,66 m vì vướng cửa sổ WC.</li>
+    <li><b>Ban công:</b> dầm nối hai cột phía sau. Hàng rào song sắt trắng ba mặt theo yêu cầu chủ nhà; kiểu và chiều cao (đỉnh rào cách sàn 1,9 m) là tạm chọn.</li>
     <li><b>Khe 10 cm sau cầu thang:</b> bản vẽ để trống, tạm xây kín.</li>
-    <li><b>Đồ đạc:</b> chỗ đặt theo mặt bằng, trừ bàn ăn (1,2 × 0,7 m, dời sang sát tường trái), tủ lạnh và khu thay đồ theo thiết kế nội thất đề xuất. Chiều cao và kiểu là phỏng chừng.</li>
-    <li><b>Sàn, tường, màu:</b> chưa có vật liệu trong hồ sơ.</li>
+    <li><b>Đồ đạc:</b> chỗ đặt theo mặt bằng, trừ tủ giày (1,44 × 0,3 m, cao 1,8 m, dời ra sân để xe theo yêu cầu chủ nhà), bàn máy tính ở phòng khách (1,8 × 0,6 m, thay tủ cao theo yêu cầu chủ nhà), bộ salon gỗ đen kiểu thập niên 1990 khảm xà cừ (ghế dài 2,3 m, hai ghế đơn, hai đôn vuông, bàn trà 1,4 m, ghế xếp một hàng tựa tường; theo yêu cầu chủ nhà), 28 bức tranh và 28 bằng khen ở phòng khách (treo theo yêu cầu chủ nhà; hình vẽ, bằng khen mẫu, cỡ và chỗ treo là minh hoạ), bàn ăn 3 ghế (1,2 × 0,7 m, dời về cạnh cầu thang theo yêu cầu chủ nhà), tủ đồ khô cánh kính đối diện bếp (3,2 × 0,3 m, cao 1,4 m, 32 ngăn, thêm theo yêu cầu chủ nhà), giàn phơi kéo lên xuống dưới ô lấy sáng sân sau (2 thanh 1,5 m, cao 2,9 m, theo yêu cầu chủ nhà), kệ để đồ giặt trên máy giặt, tủ lạnh và khu thay đồ theo thiết kế nội thất đề xuất. Tủ đầu giường đã bỏ, phòng ngủ 1 kê một giường tầng (dưới 1,4 × 2 m, trên 1,2 × 2 m) dọc tường phải và một giường 0,8 × 2 m theo yêu cầu chủ nhà; cách kê là tạm chọn. Chiều cao và kiểu là phỏng chừng.</li>
+    <li><b>Nền trong nhà, cả hai tầng:</b> gạch men theo yêu cầu chủ nhà; viên 60 × 120 cm theo yêu cầu chủ nhà; hướng lát dọc nhà và màu trắng ngà là tạm chọn.</li>
+    <li><b>Máy lọc nước nóng lạnh Karofi:</b> 32 × 40 cm, cao 0,99 m theo một model cùng loại; chưa rõ model thật. Đặt sát chậu rửa, thay tủ rác 40 cm của trang bếp 3D; hồ sơ chưa có bản vẽ cấp thoát nước.</li>
+    <li><b>Hai xe máy:</b> Jupiter đen, Lead đỏ, dài khoảng 1,9 m; dáng đơn giản, chỗ dựng là tạm chọn.</li>
+    <li><b>Mặt bậc cầu thang:</b> đá theo yêu cầu chủ nhà; loại đá và màu xám là tạm chọn.</li>
+    <li><b>Màu gỗ:</b> gỗ sáng gần như trắng theo yêu cầu chủ nhà; sắc độ là tạm chọn, trang bếp 3D và bản vẽ nội thất vẫn màu cũ.</li>
+    <li><b>Tường, màu:</b> chưa có vật liệu trong hồ sơ.</li>
     <li><b>Nắng:</b> hướng nhà chưa rõ, bóng nắng chỉ để dễ nhìn khối.</li>
   </ul>
   <p>Bếp theo phương án 2, xem kỹ hơn ở <a href="../bep-3d/xem-3d.html">trang bếp 3D</a>. Tủ dài khu thay đồ để trống mặt trước vì chưa chốt kính, rèm hay cánh gỗ.</p>
@@ -74,6 +91,8 @@
   <dl class="mouse">
     <dt>Xoay</dt><dd>Kéo chuột trái</dd><dt>Phóng to, thu nhỏ</dt><dd>Lăn chuột</dd><dt>Dời khung hình</dt><dd>Kéo chuột phải</dd><dt>Mở, đóng một cửa</dt><dd>Nhấp vào cửa</dd>
   </dl>
+  <h3>Tham quan</h3>
+  <p>Bấm nút Tham quan, máy quay tự đi từ cổng qua hết hai tầng. Chạm vào khung 3D để dừng lại nhìn quanh, bấm Đi tiếp để đi nốt. Bấm Tốc độ để đổi giữa 1×, 1,2×, 1,5× và 2×.</p>
   <h3>Khi đứng trong phòng</h3>
   <dl>
     <dt>Nhìn quanh</dt><dd>Kéo màn hình</dd><dt>Đi tới một chỗ</dt><dd>Chạm vào sàn</dd><dt>Ra ngoài</dt><dd>Chọn một góc nhìn bên dưới</dd>

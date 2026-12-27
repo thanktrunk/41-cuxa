@@ -11,6 +11,7 @@ Dựng bằng three.js từ số liệu mặt bằng và mặt cắt. Mở `xem-
 | `src/furniture.js` | Đồ đạc, bếp, khu thay đồ |
 | `src/shade.js` | Vật liệu, bóng góc |
 | `src/walk.js` | Đi bộ, va chạm |
+| `src/tour.js` | Lộ trình tham quan tự động; đổi tường, đồ đạc thì gõ `__nha.checkTour()` trong console để dò chỗ đi xuyên vật cản |
 | `src/main.js` | Góc nhìn, mặt cắt, giao diện |
 
 Cần Node có `three` 0.188, `esbuild` và `@fontsource-variable/archivo`:

@@ -83,6 +83,7 @@ const cross = (pts, c) => {
 export function sections(solids, axis, c) {
   const o = [];
   for (const s of solids) {
+    if (s.hide) continue;                                // chỉ để chặn người đi bộ
     const [x0, x1, h0, h1, y0, y1] = s.box;
     if (axis === 'h') {
       if (c <= h0 || c >= h1) continue;
