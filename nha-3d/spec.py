@@ -200,8 +200,8 @@ BANG = [(4680, 3300, 'y-', bang(3, 4, 1150)), (10960, 100, 'y+', bang(4, 4, 1150
 # quạt trần: chủ nhà yêu cầu ở phòng khách, khu thờ, chỗ ăn, phòng ngủ 2, không gian chung trên lầu. (x, y), trần, cánh cách trần, đường kính [ASSUMED]
 # chỗ ăn: bàn nằm dưới thang, không treo ngay trên bàn được nên treo ở trần bếp sát bàn
 QUAT = [dict(f=0, p=(8900, 1700), top=CEIL['khach'], drop=600, d=1400), dict(f=0, p=(11650, 1700), top=CEIL['khach'], drop=600, d=1200), dict(f=0, p=(15850, 1650), top=CEIL['bep'], drop=320, d=1200),
-        dict(f=0, p=(22400, 800), top=CEIL['bep'], drop=250, d=1000),      # phòng ngủ 1: loại nhỏ, treo trên lối đi, mép cánh cách lan can giường tầng 800 cho an toàn
-        dict(f=1, p=(24280, 1750), top=CEIL['lau'], drop=400, d=1400), dict(f=1, p=(17100, 1750), top=CEIL['lau'], drop=400, d=1400)]
+        dict(f=0, p=(22400, 800), top=CEIL['bep'], drop=250, d=1000),      # phòng ngủ 1: loại nhỏ, treo trên lối đi
+        dict(f=1, p=(24280, 1750), top=CEIL['lau'], drop=400, d=1400), dict(f=1, p=(15900, 1600), top=CEIL['lau'], drop=400, d=1200)]      # không gian chung: mép cánh cách giường tầng 650 cho an toàn
 
 # --- đồ đạc: loại, tầng, ô mặt bằng, (đáy, đỉnh), tên. Ô lấy theo plan.py; chiều cao [ASSUMED]
 def furn():
@@ -244,9 +244,8 @@ def furn():
     a('guongden', 0, (19454, 1872, 20094, 1992), (1015, 1655), face='y-')
     a('voisen', 0, (19480, 2140, 20030, 3100), face='y-'); a('kinh', 0, (20220, 2800, 20230, 3100), (0, 2000)); a('xi', 0, (20480, 2740, 20880, 3400), face='y-')
     # chủ nhà yêu cầu bỏ tủ đầu giường ở cả hai phòng ngủ
-    # phòng ngủ 1: một giường tầng, tầng dưới 1400 x 2000, tầng trên 1200 x 2000 (chủ nhà yêu cầu), nằm dọc tường phải, sát hông tủ áo, lưng áp cột trục 6 nên hở tường 100, để không thò quá mép tủ (y 1800): chủ nhà yêu cầu; góc còn lại rộng 1180 kê giường 800 x 2000 (chủ nhà chọn), khe tới giường tầng 380;
-    # đầu giường phía tủ áo (chủ nhà yêu cầu), tầng trên áp phía tường, thang nghiêng, mặt giát tầng trên 1500, lan can 2050 dưới trần 2900 [ASSUMED]
-    a('giuongtang', 0, (22360, 1900, 24360, 3300), (0, 2050), face='x+', deck=1500, up=1200, dao=1); a('giuong', 0, (21180, 1400, 21980, 3400), (0, 900), face='y-', n=1)
+    # phòng ngủ 1: hai giường 1200 x 2000 (chủ nhà yêu cầu), đầu giường tựa tường phải, cộng 60 đầu giường; khe giữa 780, cột trục 6 nằm trong khe; chừa lối 1240 [ASSUMED]
+    for x in (21180, 23160): a('giuong', 0, (x, 1340, x+1200, 3400), (0, 900), face='y-', n=1)
     a('giat', 0, (27650, 1690, 28400, 2290), (0, 850), face='x-')
     # kệ để đồ giặt trên máy giặt; giàn phơi kéo lên xuống treo dưới ô lấy sáng (ô trống 27400-28400 x 100-1800) để hứng nắng từ trên: chủ nhà yêu cầu;
     # 2 thanh dài 1500, cao 2880, đồ treo thấp nhất khoảng 2140 nên đi dưới không chạm đầu [ASSUMED]
@@ -258,11 +257,14 @@ def furn():
     a('guongden', 1, (21207, 3272, 21847, 3392), (1180, 1820), face='y-')      # như tầng trệt, treo cao hơn vì không vướng cửa sổ [ASSUMED]
     a('tu', 1, (22080, 2000, 22680, 3300), (0, 2400), n=3, face='x+')
     
-    a('giuong', 1, (23480, 1300, 25080, 3400), (0, 1050), face='y-')
+    # phòng ngủ 2: giường 1800 x 1800 (chủ nhà yêu cầu), cộng 60 đầu giường; cách tủ áo 800, chừa 950 ra cửa ban công [ASSUMED]
+    a('giuong', 1, (23480, 1540, 25280, 3400), (0, 1050), face='y-')
+    # không gian chung: giường tầng (dưới 1400 x 2000, trên 1200 x 2000), chủ nhà yêu cầu; dọc tường phải, đầu giường sát tường WC, hở tường 100 vì cột trục 5; mặt giát tầng trên 1500, lan can 2050 dưới trần 3000 [ASSUMED]
+    a('giuongtang', 1, (17150, 1900, 19150, 3300), (0, 2050), face='x+', deck=1500, up=1200, dao=1)
     a('hoc', 1, (22680, 100, 25080, 500), (150, 550), n=4, face='y+'); a('tv', 1, (23630, 110, 24930, 150), (950, 1700))
     a('banviet', 1, (25080, 100, 26230, 700), (720, 750), p=next(f for f in P.LAU['furn'] if f[0] == 'poly')[1]); a('don', 1, (25581, 785, 25931, 1135), (0, 450))
     a('giat', 1, (26440, 960, 27250, 1755), (0, 850), face='y+')
-    a('cay', 1, (26550, 150, 27150, 750), (0, 1300)); a('cay', 1, (18550, 1200, 19150, 1800), (0, 1500)); a('cay', 0, (3850, 100, 4350, 550), (YARD, 700), pot=0)
+    a('cay', 1, (26550, 150, 27150, 750), (0, 1300)); a('cay', 1, (15200, 2700, 15800, 3300), (0, 1500)); a('cay', 0, (3850, 100, 4350, 550), (YARD, 700), pot=0)
     return o
 BAN = (14020, 1300, 14720, 2500)
 
